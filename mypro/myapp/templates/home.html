@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Firebase CRUD</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+
+<div class="container">
+
+    {% if msg %}
+        <div class="alert alert-success">{{ msg }}</div>
+    {% endif %}
+
+    <h2>{% if data %}Edit Record{% else %}Add New Record{% endif %}</h2>
+
+    <form method="POST" action="{% if data %}{% url 'edit' data.id %}{% else %}{% url 'home' %}{% endif %}" class="mb-4">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label>Name</label>
+            <input type="text" name="name" value="{{ data.name|default:'' }}" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Email</label>
+            <input type="email" name="email" value="{{ data.email|default:'' }}" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Age</label>
+            <input type="number" name="age" value="{{ data.age|default:'' }}" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label>Gender</label>
+            <select name="gender" class="form-select" required>
+                <option value="">--Select--</option>
+                <option value="Male" {% if data.gender == "Male" %}selected{% endif %}>Male</option>
+                <option value="Female" {% if data.gender == "Female" %}selected{% endif %}>Female</option>
+                <option value="Other" {% if data.gender == "Other" %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            {% if data %}Update{% else %}Add{% endif %}
+        </button>
+        {% if data %}
+            <a href="{% url 'home' %}" class="btn btn-secondary ms-2">Cancel</a>
+        {% endif %}
+    </form>
+
+    <h3>Records</h3>
+    <table class="table table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.name }}</td>
+                <td>{{ record.email }}</td>
+                <td>{{ record.age }}</td>
+                <td>{{ record.gender }}</td>
+                <td>
+                    <a href="{% url 'edit' record.id %}" class="btn btn-primary btn-sm">Edit</a>
+                    <a href="{% url 'delete' record.id %}" class="btn btn-danger btn-sm"
+                       onclick="return confirm('Are you sure you want to delete this record?');">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center">No records found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
